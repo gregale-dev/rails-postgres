@@ -36,3 +36,6 @@
 
 # Gregale local project context
 .gregale/
+
+# macOS
+.DS_Store
