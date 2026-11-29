@@ -1,0 +1,6 @@
+#!/bin/bash -e
+
+# Rails' default entrypoint runs `db:prepare` before the server starts. On
+# Gregale, migrations run in the release command instead, with a credential
+# the server never receives, so the entrypoint only starts the command.
+exec "${@}"

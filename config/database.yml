@@ -1,0 +1,29 @@
+# PostgreSQL. Locally, set DATABASE_URL or run PostgreSQL on the default
+# socket; see README.md.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # https://guides.rubyonrails.org/configuring.html#database-pooling
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: rails_postgres_development
+
+# The test database is erased and re-generated from your development
+# database when you run "bin/rails test". Do not set this to the same as
+# development or production.
+test:
+  <<: *default
+  database: rails_postgres_test
+
+# On Gregale, Rails reads the connection from DATABASE_URL. Serving instances
+# get a credential that reads and writes rows through a connection pooler in
+# transaction mode, so prepared statements and advisory locks are off.
+# bin/release, the release command, points DATABASE_URL at the migration
+# credential, which connects directly and can change the schema.
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
+  prepared_statements: false
+  advisory_locks: <%= ENV["MIGRATION_DATABASE_URL"].present? && ENV["DATABASE_URL"] == ENV["MIGRATION_DATABASE_URL"] %>

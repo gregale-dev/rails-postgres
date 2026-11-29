@@ -1,0 +1,13 @@
+#!/bin/bash -e
+
+# Gregale's release command: runs before each new version takes traffic.
+#
+# Gregale gives the release command two URLs. DATABASE_URL reads and writes
+# rows through a connection pooler; MIGRATION_DATABASE_URL can change the
+# schema and connects directly. Rails prefers DATABASE_URL over anything in
+# config/database.yml, so point it at the migration credential here.
+if [ -n "$MIGRATION_DATABASE_URL" ]; then
+  export DATABASE_URL="$MIGRATION_DATABASE_URL"
+fi
+
+exec ./bin/rails db:migrate

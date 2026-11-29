@@ -1,0 +1,24 @@
+# How Gregale runs this app. See https://gregale.dev/articles/deploy-rails-postgres
+# Gregale builds the Dockerfile Rails generated.
+access: public
+hosting:
+  # Puma on $PORT. Gregale terminates HTTPS in front of it.
+  start: ./bin/rails server
+  # Rails' built-in health check; it never touches the database.
+  health: /up
+
+# Runs before each new version takes traffic; a failure keeps the old one serving.
+release:
+  command: ./bin/release
+
+# Creates the database on the first deploy and binds it. The serving app gets
+# DATABASE_URL; only the release command gets the migration credential.
+databases:
+  - database: rails-notes-db
+    env: DATABASE_URL
+    access: read_write
+    create:
+      postgres_major: 17
+  - database: rails-notes-db
+    env: MIGRATION_DATABASE_URL
+    access: migration
